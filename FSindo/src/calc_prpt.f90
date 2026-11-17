@@ -104,6 +104,40 @@
 
       endif
 
+      if(raman) then
+         Call IR_construct()
+
+         dipole='.alpha'
+         Call Prpt_Modal_construct(Nfree,MR,dipole)
+
+         if(vscfprpt) then 
+            Call Vscfprpt_raman()
+            Call Mem_printInfo
+            Call timer(1,Iout)
+         endif
+
+         if(vciprpt) then 
+            Call Vciprpt_raman()
+            Call Mem_printInfo
+            Call timer(1,Iout)
+         endif
+
+         if(vptprpt) then
+            Call Vptprpt_raman()
+            Call Mem_printInfo
+            Call timer(1,Iout)
+         endif
+
+         if(vqdptprpt) then
+            Call Vqdptprpt_raman()
+            Call Mem_printInfo
+            Call timer(1,Iout)
+         endif
+
+         Call Prpt_Modal_destruct()
+
+      endif
+
       Call Prpt_destruct()
 
    End subroutine

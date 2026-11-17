@@ -318,6 +318,102 @@ End module
 
 !---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----80
 ! 
+   Subroutine Vciprpt_raman()
+
+   USE Vciprpt_mod
+   USE Grid_surface_mod, only : nData
+   USE Constants_mod
+   USE Vci_mod
+   USE IR_mod
+
+   Implicit None
+
+   Integer :: ifl
+   Character(11) :: IRdataFile
+   Character(15) :: IRspectrumFile
+
+   Integer :: ii,ss,cp
+   Real(8) :: mat(nData),ddot
+   Real(8), allocatable :: pcVec(:)
+
+   Integer, allocatable :: Lbl(:)
+   Real(8), allocatable :: Wi(:)
+
+   Real(8) :: PI,mufi,dE, a2(2)
+   Integer :: i,j
+
+      PI = Acos(-1.0D+00)
+
+      Call Vciprpt_setup()
+
+      Allocate(pcVec(nCI))
+      Allocate(Wi(nCI),Lbl(nCI))
+
+      Call file_indicator(30,ifl)
+      IRdataFile = 'vci-raman.data'
+      Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
+
+      write(ifl,'(''     Omega (cm-1)     IR (km mol-1)   Coeff.  Weight      Config.'')')
+      Do i=2,Nst
+         dE = (CIene(i)-CIene(1))*H2wvn
+         if(dE < minOmega) cycle
+         if(maxOmega > 0.0D+00 .and. dE > maxOmega) exit
+
+         ii=(i-1)*nCI
+         Do ss=1,nData
+               Call dgemv('N',nCI,nCI, &
+                          1.0D+00,Pmat(:,:,ss),nCI, CIwfn(ii+1:ii+nCI),1, &
+                          0.0D+00,pcVec,1)
+               mat(ss)=ddot(nCI,CIwfn(1:nCI),1,pcVec,1)
+         End do
+
+         mufi=0.D+00
+
+         a2=0d0
+
+         a2(1)=(mat(1)+mat(3)+mat(6))/3
+         a2(1)=a2(1)*a2(1)
+         
+         a2(2)=a2(2)+((mat(1)-mat(3))*((mat(1)-mat(3))
+         a2(2)=a2(2)+((mat(1)-mat(6))*((mat(1)-mat(6))
+         a2(2)=a2(2)+((mat(3)-mat(6))*((mat(3)-mat(6))
+         a2(2)=a(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
+         a2(2)=a(2)/2
+
+         Do ss=1,nData
+            mufi=mufi + mat(ss)*mat(ss)
+         End do
+         mufi=2.0D+00/3.D+00*PI*(CIene(i)-CIene(1)) &
+              /vlight/vlight*B2A*1d-13*avogadro*mufi
+
+         Do j=1,nCI
+            Wi(j)=CIwfn(ii+j)*CIwfn(ii+j)
+         End do
+         Call sort(nCI,Lbl,Wi)
+
+         write(ifl,'(f15.4,e20.6,3x,f6.3,2x,f6.3,6x,10(i3,''_'',i1,2x))') &
+                 dE,mufi,CIwfn(ii+Lbl(1)),Wi(1), &
+                 (mm(cp,Lbl(1)),vv(cp,Lbl(1)),cp=1,lcup(Lbl(1)))
+
+      End do
+
+      Close(ifl)
+
+      Deallocate(Lbl,Wi)
+      Deallocate(pcVec)
+
+      IRspectrumFile = 'vci-IR.spectrum'
+      Call IR_genSpectrum(IRdataFile,IRspectrumFile)
+
+      Call Vciprpt_finalize()
+
+      write(iout,100) 
+  100 Format(6x,'-> DONE FOR VCI SPECTRUM : [ vci-IR.data / vci-IR.spectrum ]',/)
+
+   End subroutine
+
+!---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----80
+! 
    Subroutine Vciprpt_getMatrix(ii,jj,mat)
 
    USE Vciprpt_mod

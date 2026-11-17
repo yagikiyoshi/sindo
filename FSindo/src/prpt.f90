@@ -29,6 +29,9 @@ Module Prpt_mod
    ! infrared    :: Calculate the infrared spectrum if true
    Logical :: infrared
 
+   ! raman    :: Calculate the raman spectrum if true
+   Logical :: raman
+
 End module
 
 !---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----80
@@ -42,7 +45,7 @@ End module
 
    Integer :: i,j
 
-   Namelist /prpt/vscfprpt,vciprpt,vptprpt,vqdptprpt,MR,extn,matrix,infrared
+   Namelist /prpt/vscfprpt,vciprpt,vptprpt,vqdptprpt,MR,extn,matrix,infrared,raman
 
       write(iout,100)
   100 Format(/,'(  ENTER PROPERTY MODULE  )',/)
@@ -58,6 +61,7 @@ End module
       extn=''
 
       infrared=.false.
+      raman=.false.
 
       Rewind(inp)
       Read(inp,prpt,end=10)
@@ -91,7 +95,7 @@ End module
             exit
          endif
       End do
-      if(Nprpt==0 .and. .not. infrared) then
+      if(Nprpt==0 .and. .not. infrared .and. raman) then
          write(iout,'(''  ERROR: PROPERTY INFO NOT FOUND IN THE INPUT'')')
          write(iout,'(''  ERROR: TERMINATED IN PRPT_CONSTRUCT '')')
          Stop
