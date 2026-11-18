@@ -235,4 +235,118 @@
 
    End subroutine
 
+!
+!---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----80
+! 
+   Subroutine Vscfprpt_raman()
+
+   USE Prpt_mod
+   USE Grid_surface_mod, only : nData
+   USE Constants_mod
+   USE IR_mod
+
+   Implicit None
+
+   Integer :: ifl
+   Character(15) :: IRdataFile
+   Character(19) :: IRspectrumFile
+   Character(30) :: vscfWfn
+
+   Integer :: Nstate,Target_getNstate
+   Integer :: maxCup,Target_getMaxCup,cp,ci,cj
+   Integer, allocatable :: mi(:),vi(:)
+   Real(8), allocatable :: Evscf(:)
+   Character(120) :: line
+
+   Integer :: iCnf(Nfree),zCnf(Nfree)
+   Real(8) :: mat(nData)
+
+   Real(8) :: PI,mufi,dE,a2(2)
+
+   Integer :: i,j,k,l,m
+
+      PI = Acos(-1.0D+00)
+
+      ! The IR calc. is designed for zero-point and virtual VSCF
+      vscfWfn='vscf-000.wfn'
+      Call Target_read(vscfWfn)
+      Nstate=Target_getNstate()
+      maxCup=Target_getMaxCup()
+      Allocate(mi(maxCup),vi(maxCup))
+
+      Allocate(Evscf(0:Nstate))
+      
+      Call file_indicator(30,ifl)
+      Open(ifl,file=vscfWfn,status='old',form='FORMATTED')
+      Do while(index(line,'VSCF ENERGY')==0) 
+         Read(ifl,'(a)') line
+      end do
+      Read(ifl,*) Evscf(0)
+
+      line=''
+      Do while(index(line,'VIRTUAL VSCF ENERGIES')==0) 
+         Read(ifl,'(a)') line
+      end do
+      Read(ifl,*)
+      Read(ifl,*) Evscf(1:Nstate)
+      Close(ifl)
+
+      zCnf=0
+
+      Call file_indicator(30,ifl)
+      IRdataFile = 'vscf-raman.data'
+      Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
+      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (a0+6)    Config.'')')
+
+      iCnf=0
+      Do i=1,Nstate
+
+         dE = (Evscf(i)-Evscf(0))*H2wvn
+         if(dE < minOmega) cycle
+         if(maxOmega > 0.0D+00 .and. dE > maxOmega) cycle
+
+         Call Target_getConf(i,ci,mi,vi)
+         Do m=1,ci
+            iCnf(mi(m))=vi(m)
+         End do
+
+         Call Pmat_getMatrix(ci,mi,iCnf,zCnf,mat)
+         mufi=0.D+00
+
+         a2=0d0
+
+         a2(1)=(mat(1)+mat(3)+mat(6))/3
+         a2(1)=a2(1)*a2(1)
+
+         a2(2)=a2(2)+(mat(1)-mat(3))*(mat(1)-mat(3))
+         a2(2)=a2(2)+(mat(1)-mat(6))*(mat(1)-mat(6))
+         a2(2)=a2(2)+(mat(3)-mat(6))*(mat(3)-mat(6))
+         a2(2)=a2(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
+         a2(2)=a2(2)/2
+
+         mufi=45*a2(1)+7*a2(2)
+
+         write(ifl,'(f15.4,e20.6,5x,10(i3,''_'',i1,2x))') &
+                 dE,mufi,(mi(m),vi(m),m=1,ci)
+
+         Do m=1,ci
+            iCnf(mi(m))=0
+         End do
+
+      End do
+
+      Close(ifl)
+
+      IRspectrumFile = 'vscf-raman.spectrum'
+      Call IR_genSpectrum(IRdataFile,IRspectrumFile)
+
+      Call Target_destruct()
+
+      Deallocate(mi,vi,Evscf)
+
+      write(iout,100) 
+  100 Format(6x,'-> DONE FOR VSCF SPECTRUM : [ vscf-raman.data / vscf-raman.spectrum ]',/)
+
+   End subroutine
+
 !---+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----80

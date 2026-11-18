@@ -95,7 +95,7 @@ End module
             exit
          endif
       End do
-      if(Nprpt==0 .and. .not. infrared .and. raman) then
+      if(Nprpt==0 .and. .not. infrared .and. .not. raman) then
          write(iout,'(''  ERROR: PROPERTY INFO NOT FOUND IN THE INPUT'')')
          write(iout,'(''  ERROR: TERMINATED IN PRPT_CONSTRUCT '')')
          Stop

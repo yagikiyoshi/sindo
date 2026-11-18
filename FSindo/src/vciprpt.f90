@@ -329,8 +329,8 @@ End module
    Implicit None
 
    Integer :: ifl
-   Character(11) :: IRdataFile
-   Character(15) :: IRspectrumFile
+   Character(14) :: IRdataFile
+   Character(18) :: IRspectrumFile
 
    Integer :: ii,ss,cp
    Real(8) :: mat(nData),ddot
@@ -353,7 +353,8 @@ End module
       IRdataFile = 'vci-raman.data'
       Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
 
-      write(ifl,'(''     Omega (cm-1)     IR (km mol-1)   Coeff.  Weight      Config.'')')
+!      write(ifl,'(''     Omega (cm-1)     IR (km mol-1)   Coeff.  Weight      Config.'')')
+      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (a0+6) Coeff.  Weight      Config.'')')
       Do i=2,Nst
          dE = (CIene(i)-CIene(1))*H2wvn
          if(dE < minOmega) cycle
@@ -374,17 +375,13 @@ End module
          a2(1)=(mat(1)+mat(3)+mat(6))/3
          a2(1)=a2(1)*a2(1)
          
-         a2(2)=a2(2)+((mat(1)-mat(3))*((mat(1)-mat(3))
-         a2(2)=a2(2)+((mat(1)-mat(6))*((mat(1)-mat(6))
-         a2(2)=a2(2)+((mat(3)-mat(6))*((mat(3)-mat(6))
-         a2(2)=a(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
-         a2(2)=a(2)/2
+         a2(2)=a2(2)+(mat(1)-mat(3))*(mat(1)-mat(3))
+         a2(2)=a2(2)+(mat(1)-mat(6))*(mat(1)-mat(6))
+         a2(2)=a2(2)+(mat(3)-mat(6))*(mat(3)-mat(6))
+         a2(2)=a2(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
+         a2(2)=a2(2)/2
 
-         Do ss=1,nData
-            mufi=mufi + mat(ss)*mat(ss)
-         End do
-         mufi=2.0D+00/3.D+00*PI*(CIene(i)-CIene(1)) &
-              /vlight/vlight*B2A*1d-13*avogadro*mufi
+         mufi=45*a2(1)+7*a2(2)
 
          Do j=1,nCI
             Wi(j)=CIwfn(ii+j)*CIwfn(ii+j)
@@ -402,13 +399,13 @@ End module
       Deallocate(Lbl,Wi)
       Deallocate(pcVec)
 
-      IRspectrumFile = 'vci-IR.spectrum'
+      IRspectrumFile = 'vci-raman.spectrum'
       Call IR_genSpectrum(IRdataFile,IRspectrumFile)
 
       Call Vciprpt_finalize()
 
       write(iout,100) 
-  100 Format(6x,'-> DONE FOR VCI SPECTRUM : [ vci-IR.data / vci-IR.spectrum ]',/)
+  100 Format(6x,'-> DONE FOR VCI SPECTRUM : [ vci-raman.data / vci-raman.spectrum ]',/)
 
    End subroutine
 
