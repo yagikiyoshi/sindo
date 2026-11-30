@@ -673,13 +673,13 @@ public class InputReader {
                }
                makePESData.setDipole(dipole);
                
-            }else if(name.equalsIgnoreCase("polarizability")) {
+            }else if(name.equalsIgnoreCase("alpha")) {
                if(value.equalsIgnoreCase("false")) {
                   alpha = false;
                }else if(value.equalsIgnoreCase("true")){
                   alpha = true;
                }else{
-                  this.errorTermination("polarizability = "+value+" is not a valid option.");
+                  this.errorTermination("alpha = "+value+" is not a valid option.");
                }
                makePESData.setAlpha(alpha);
                
