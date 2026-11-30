@@ -33,6 +33,7 @@ public class MakeGrid {
    private boolean[] done3MR;
    private HashMap<String, double[][]> eneData;
    private HashMap<String, double[][]> dipoleData;
+   private HashMap<String, double[][]> alphaData;
    private String gridDataFile;
    
    public MakeGrid(InputDataPES inputData, InputDataGrid gridData, InputDataQC qcData){
@@ -536,14 +537,25 @@ public class MakeGrid {
             }            
          }
          
+         GenAlphafile genalpha = null;
+         if(inputData.isAlpha()) {
+            genalpha = new GenAlphafile(qcData.getTitle(), gfilename);
+
+            if(! isGeneric) {
+               genalpha.setDataMode("minfo");
+            }else{
+               genalpha.setDataMode("datfile");
+            }            
+         }
+         
          if(mc1.size() > 0){            
-            gen1MRGrid(genpot, gendipole);
+            gen1MRGrid(genpot, gendipole, genalpha);
          }
          if(mc2.size() > 0){
-            gen2MRGrid(genpot, gendipole);
+            gen2MRGrid(genpot, gendipole, genalpha);
          }         
          if(mc3.size() > 0){
-            gen3MRGrid(genpot, gendipole);
+            gen3MRGrid(genpot, gendipole, genalpha);
          }
          System.out.println();
          
@@ -780,6 +792,10 @@ public class MakeGrid {
          dipoleData = new HashMap<String, double[][]>();         
       }      
       
+      if(inputData.isAlpha()){
+         alphaData = new HashMap<String, double[][]>();         
+      }      
+
       {
          // q0
          String key = gfilename.getEQFileName();
@@ -789,6 +805,11 @@ public class MakeGrid {
          if(inputData.isDipole()){
             double[][] dipole = new double[3][1];
             dipoleData.put(key, dipole);
+         }
+         
+         if(inputData.isAlpha()){
+            double[][] alpha = new double[6][1];
+            alphaData.put(key, alpha);
          }
       }
       
@@ -817,6 +838,16 @@ public class MakeGrid {
             dipoleData.put(key, dipole);
          }
          
+         if(inputData.isAlpha()){
+            double[][] alpha = new double[6][nGrid];
+            for(int i=0; i<alpha.length; i++){
+               for(int j=0; j<nGrid; j++){
+                  alpha[i][j] = Double.NaN;
+               }
+            }
+            alphaData.put(key, alpha);
+         }
+         
       }
 
       for(int p=0; p<mc2.size(); p++){
@@ -839,6 +870,16 @@ public class MakeGrid {
                }
             }
             dipoleData.put(key, dipole);
+         }
+         
+         if(inputData.isAlpha()){
+            double[][] alpha = new double[6][nGrid*nGrid];
+            for(int i=0; i<alpha.length; i++){
+               for(int j=0; j<nGrid*nGrid; j++){
+                  alpha[i][j] = Double.NaN;
+               }
+            }
+            alphaData.put(key, alpha);
          }
       }
       
@@ -863,6 +904,16 @@ public class MakeGrid {
                }
             }
             dipoleData.put(key, dipole);
+         }
+
+         if(inputData.isAlpha()){
+            double[][] alpha = new double[6][nGrid*nGrid*nGrid];
+            for(int i=0; i<alpha.length; i++){
+               for(int j=0; j<nGrid*nGrid*nGrid; j++){
+                  alpha[i][j] = Double.NaN;
+               }
+            }
+            alphaData.put(key, alpha);
          }
          
       }
@@ -897,6 +948,13 @@ public class MakeGrid {
                double[][] dipole = dipoleData.get(mc);
                for(int i=0; i<3; i++){
                   dipole[i][index] = Double.parseDouble(data[2+i]);                  
+               }
+            }
+
+            if(inputData.isAlpha()){
+               double[][] alpha = alphaData.get(mc);
+               for(int i=0; i<6; i++){
+                  alpha[i][index] = Double.parseDouble(data[6+i]);                  
                }
             }
             
@@ -964,8 +1022,9 @@ public class MakeGrid {
                   
       }
 
-      if(! inputData.isDipole()) return;
+//      if(! inputData.isDipole() ) return;
 
+      if(inputData.isDipole()){
       // Dipole
       datafile = new File(gfilename.getEQFileName()+".dipole");
       if(! datafile.exists()){
@@ -1022,10 +1081,70 @@ public class MakeGrid {
          }
          
       }
+      }
+         
+      if(inputData.isAlpha()){
+      // Polarizability
+      datafile = new File(gfilename.getEQFileName()+".alpha");
+      if(! datafile.exists()){
+
+         double[] alpha = null;
+         
+         if(! isGeneric) {
+            if(molecule == null){
+               String minfoName = gfilename.getRunNameEQ()+".minfo";
+               MInfoIO minfo = new MInfoIO();
+               try {
+                  molecule = minfo.loadMOL(minfoName);
+               } catch (FileNotFoundException e){
+                  System.out.println("Warning: "+minfoName+" is not found.");
+                  System.out.println("Continues by suppling the energy by inter/extrapolation.");
+                  molecule = null;
+                  
+               } catch (IOException e) {
+                  System.out.println("Error while reading "+minfoName+".");
+                  System.out.println(e.getMessage());
+                  Utilities.terminate();
+               }
+               if(molecule == null){
+                  System.out.println("Fatal error while reading "+minfoName);
+                  System.out.println("Terminated with error");
+                  Utilities.terminate();
+               }
+               
+            }
+            alpha = molecule.getElectronicData().getPolarizability();
+         }else{
+            String runName = gfilename.getEQFileName();
+            double[][] dd = alphaData.get(runName);
+            alpha = new double[6];
+            for(int i=0; i<6; i++){
+               alpha[i] = dd[i][0];
+            }
+
+         }
+         
+         try{
+            PrintStream ps = new PrintStream(datafile);
+            ps.println("# Number of data");
+            ps.printf("%6d \n", alpha.length);
+            ps.println("# Data at the reference geometry");
+            for(int i=0; i < alpha.length; i++){
+               ps.printf("%20.10e", alpha[i]);
+            }
+            ps.println();
+            ps.close();
+            
+         }catch(IOException e){
+            e.printStackTrace();
+         }
+         
+      }
+      }
       
    }
       
-   private void gen1MRGrid(GenPotfile genpot, GenDipolefile gendipole){
+   private void gen1MRGrid(GenPotfile genpot, GenDipolefile gendipole, GenAlphafile genalpha){
       
       for(int p=0; p<mc1.size(); p++){
          if(done1MR[p]) continue;
@@ -1038,6 +1157,7 @@ public class MakeGrid {
          if(! isGeneric) {
             genpot.genFile(mm, xgrid);
             if(inputData.isDipole()) gendipole.genFile(mm,xgrid);
+            if(inputData.isAlpha()) genalpha.genFile(mm,xgrid);
          }else{
             genpot.setDataVales(eneData.get(gfilename.getGridFileName(mm)));
             genpot.genFile(mm, xgrid);
@@ -1045,13 +1165,17 @@ public class MakeGrid {
                gendipole.setDataVales(dipoleData.get(gfilename.getGridFileName(mm)));
                gendipole.genFile(mm, xgrid);
             }
+            if(inputData.isAlpha()){
+               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mm)));
+               genalpha.genFile(mm, xgrid);
+            }
          }
 
       }
 
    }
 
-   private void gen2MRGrid(GenPotfile genpot, GenDipolefile gendipole){
+   private void gen2MRGrid(GenPotfile genpot, GenDipolefile gendipole, GenAlphafile genalpha){
 
       /*
       ArrayList<GenGridfile> genfiles = new ArrayList<GenGridfile>(2);
@@ -1086,6 +1210,7 @@ public class MakeGrid {
          if(! isGeneric) {
             genpot.genFile(mode, xg);
             if(inputData.isDipole()) gendipole.genFile(mode, xg);
+            if(inputData.isAlpha()) genalpha.genFile(mode, xg);
          }else{
             genpot.setDataVales(eneData.get(gfilename.getGridFileName(mode)));
             genpot.genFile(mode, xg);
@@ -1093,13 +1218,17 @@ public class MakeGrid {
                gendipole.setDataVales(dipoleData.get(gfilename.getGridFileName(mode)));
                gendipole.genFile(mode, xg);
             }
+            if(inputData.isAlpha()){
+               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mm)));
+               genalpha.genFile(mm, xg);
+            }
          }
          
       }
 
    }
    
-   private void gen3MRGrid(GenPotfile genpot, GenDipolefile gendipole){
+   private void gen3MRGrid(GenPotfile genpot, GenDipolefile gendipole, GenAlphafile genalpha){
       
       /*
       ArrayList<GenGridfile> genfiles = new ArrayList<GenGridfile>(2);
@@ -1135,12 +1264,17 @@ public class MakeGrid {
          if(! isGeneric) {
             genpot.genFile(mode, xg);
             if(inputData.isDipole()) gendipole.genFile(mode, xg);
+            if(inputData.isAlpha()) genalpha.genFile(mode, xg);
          }else{
             genpot.setDataVales(eneData.get(gfilename.getGridFileName(mode)));
             genpot.genFile(mode, xg);
             if(inputData.isDipole()){
                gendipole.setDataVales(dipoleData.get(gfilename.getGridFileName(mode)));
                gendipole.genFile(mode, xg);
+            }
+            if(inputData.isAlpha()){
+               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mm)));
+               genalpha.genFile(mm, xg);
             }
          }
 

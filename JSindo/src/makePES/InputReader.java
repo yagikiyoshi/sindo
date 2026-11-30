@@ -151,6 +151,18 @@ public class InputReader {
       System.out.println("     - Dipole Moment Surface = " + dipole);
       makePESData.setDipole(dipole);
       
+      boolean alpha = false;
+      String alp = options.getValue("alpha");
+      if(alp == null || dpl.equalsIgnoreCase("false")){
+         alpha = false;
+      }else if(apl.equalsIgnoreCase("true")){
+         alpha = true;
+      }else{
+         this.errorTermination("alpha = "+apl+" is not a valid option.");         
+      }
+      System.out.println("     - Polarizability Surface = " + alpha);
+      makePESData.setAlpha(alpha);
+
       System.out.println("     - Settings for Quantum Chemistry Jobs:");
 
       boolean removeFiles=false;
@@ -560,9 +572,11 @@ public class InputReader {
       boolean interdomain = false;
       int     MR          = 3;
       boolean dipole      = false;
+      boolean alpha       = false;
       String  minfofolder = "minfo.files/";
       makePESData.setMR(MR);
       makePESData.setDipole(dipole);
+      makePESData.setAlpha(alpha);
       makePESData.setMinfoFolder(minfofolder);
       
       // Utilities
@@ -658,6 +672,16 @@ public class InputReader {
                   this.errorTermination("dipole = "+value+" is not a valid option.");
                }
                makePESData.setDipole(dipole);
+               
+            }else if(name.equalsIgnoreCase("polarizability")) {
+               if(value.equalsIgnoreCase("false")) {
+                  alpha = false;
+               }else if(value.equalsIgnoreCase("true")){
+                  alpha = true;
+               }else{
+                  this.errorTermination("polarizability = "+value+" is not a valid option.");
+               }
+               makePESData.setAlpha(alpha);
                
             }else if(name.equalsIgnoreCase("interdomain")) {
                if(value.equalsIgnoreCase("false")) {
@@ -1072,6 +1096,7 @@ public class InputReader {
       
       //System.out.println("     - MR      = " + MR);
       System.out.println("     - Dipole  = " + dipole);
+      System.out.println("     - Poralizability  = " + alpha);
       System.out.println();
       
       System.out.printf("  o Options for Quantum Chemistry jobs \n\n");

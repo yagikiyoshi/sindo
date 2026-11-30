@@ -17,6 +17,7 @@ public class InputDataPES {
    private String minfofile;
    private String minfofolder;
    private boolean dipole;
+   private boolean alpha;
    private VibTransformer transform;
    private int MR;
    private int[][] activeModes;
@@ -85,6 +86,13 @@ public class InputDataPES {
     */
    public boolean isDipole() {
       return dipole;
+   }
+   /**
+    * Returns the input option for polarizability surface
+    * @return if true, generate polarizability surface 
+    */
+   public boolean isAlpha() {
+      return alpha;
    }
    /**
     * Returns the class to deal with transformation between normal and Cartesian coordinates 
@@ -173,6 +181,13 @@ public class InputDataPES {
     */
    void setDipole(boolean dipole) {
       this.dipole = dipole;
+   }
+   /**
+    * Sets the input option for generating the polarizability surface 
+    * @param alpha generate polarizability, if true.
+    */
+   void setAlpha(boolean alpha) {
+      this.alpha = alpha;
    }
    /**
     * Sets the class to deal with transformation between normal and Cartesian coordinates 
