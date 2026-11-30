@@ -1219,8 +1219,8 @@ public class MakeGrid {
                gendipole.genFile(mode, xg);
             }
             if(inputData.isAlpha()){
-               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mm)));
-               genalpha.genFile(mm, xg);
+               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mode)));
+               genalpha.genFile(mode, xg);
             }
          }
          
@@ -1273,8 +1273,8 @@ public class MakeGrid {
                gendipole.genFile(mode, xg);
             }
             if(inputData.isAlpha()){
-               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mm)));
-               genalpha.genFile(mm, xg);
+               genalpha.setDataVales(alphaData.get(gfilename.getGridFileName(mode)));
+               genalpha.genFile(mode, xg);
             }
          }
 

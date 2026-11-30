@@ -153,12 +153,12 @@ public class InputReader {
       
       boolean alpha = false;
       String alp = options.getValue("alpha");
-      if(alp == null || dpl.equalsIgnoreCase("false")){
+      if(alp == null || alp.equalsIgnoreCase("false")){
          alpha = false;
-      }else if(apl.equalsIgnoreCase("true")){
+      }else if(alp.equalsIgnoreCase("true")){
          alpha = true;
       }else{
-         this.errorTermination("alpha = "+apl+" is not a valid option.");         
+         this.errorTermination("alpha = "+alp+" is not a valid option.");         
       }
       System.out.println("     - Polarizability Surface = " + alpha);
       makePESData.setAlpha(alpha);
