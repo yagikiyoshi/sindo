@@ -6,7 +6,7 @@ import molecule.ElectronicData;
  * Generate a file containing the Polarizability data.
  * @author Shohei Osaki
  * @version 1.0
- * @since Sindo 4.1 (?)
+ * @since Sindo 4.1.1 (?)
  */
 public class GenAlphafile extends GenGridfile {
 
