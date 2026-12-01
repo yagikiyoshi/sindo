@@ -1022,124 +1022,122 @@ public class MakeGrid {
                   
       }
 
-//      if(! inputData.isDipole() ) return;
-
-      if(inputData.isDipole()){
       // Dipole
-      datafile = new File(gfilename.getEQFileName()+".dipole");
-      if(! datafile.exists()){
+      if(inputData.isDipole()){
+         datafile = new File(gfilename.getEQFileName()+".dipole");
+         if(! datafile.exists()){
 
-         double[] dipole = null;
-         
-         if(! isGeneric) {
-            if(molecule == null){
-               String minfoName = gfilename.getRunNameEQ()+".minfo";
-               MInfoIO minfo = new MInfoIO();
-               try {
-                  molecule = minfo.loadMOL(minfoName);
-               } catch (FileNotFoundException e){
-                  System.out.println("Warning: "+minfoName+" is not found.");
-                  System.out.println("Continues by suppling the energy by inter/extrapolation.");
-                  molecule = null;
-                  
-               } catch (IOException e) {
-                  System.out.println("Error while reading "+minfoName+".");
-                  System.out.println(e.getMessage());
-                  Utilities.terminate();
-               }
-               if(molecule == null){
-                  System.out.println("Fatal error while reading "+minfoName);
-                  System.out.println("Terminated with error");
-                  Utilities.terminate();
-               }
-               
-            }
-            dipole = molecule.getElectronicData().getDipole();
-         }else{
-            String runName = gfilename.getEQFileName();
-            double[][] dd = dipoleData.get(runName);
-            dipole = new double[3];
-            for(int i=0; i<3; i++){
-               dipole[i] = dd[i][0];
-            }
-
-         }
-         
-         try{
-            PrintStream ps = new PrintStream(datafile);
-            ps.println("# Number of data");
-            ps.printf("%6d \n", dipole.length);
-            ps.println("# Data at the reference geometry");
-            for(int i=0; i < dipole.length; i++){
-               ps.printf("%20.10e", dipole[i]);
-            }
-            ps.println();
-            ps.close();
+            double[] dipole = null;
             
-         }catch(IOException e){
-            e.printStackTrace();
+            if(! isGeneric) {
+               if(molecule == null){
+                  String minfoName = gfilename.getRunNameEQ()+".minfo";
+                  MInfoIO minfo = new MInfoIO();
+                  try {
+                     molecule = minfo.loadMOL(minfoName);
+                  } catch (FileNotFoundException e){
+                     System.out.println("Warning: "+minfoName+" is not found.");
+                     System.out.println("Continues by suppling the energy by inter/extrapolation.");
+                     molecule = null;
+                     
+                  } catch (IOException e) {
+                     System.out.println("Error while reading "+minfoName+".");
+                     System.out.println(e.getMessage());
+                     Utilities.terminate();
+                  }
+                  if(molecule == null){
+                     System.out.println("Fatal error while reading "+minfoName);
+                     System.out.println("Terminated with error");
+                     Utilities.terminate();
+                  }
+                  
+               }
+               dipole = molecule.getElectronicData().getDipole();
+            }else{
+               String runName = gfilename.getEQFileName();
+               double[][] dd = dipoleData.get(runName);
+               dipole = new double[3];
+               for(int i=0; i<3; i++){
+                  dipole[i] = dd[i][0];
+               }
+
+            }
+            
+            try{
+               PrintStream ps = new PrintStream(datafile);
+               ps.println("# Number of data");
+               ps.printf("%6d \n", dipole.length);
+               ps.println("# Data at the reference geometry");
+               for(int i=0; i < dipole.length; i++){
+                  ps.printf("%20.10e", dipole[i]);
+               }
+               ps.println();
+               ps.close();
+               
+            }catch(IOException e){
+               e.printStackTrace();
+            }
+            
          }
-         
-      }
       }
          
-      if(inputData.isAlpha()){
       // Polarizability
-      datafile = new File(gfilename.getEQFileName()+".alpha");
-      if(! datafile.exists()){
+      if(inputData.isAlpha()){
+         datafile = new File(gfilename.getEQFileName()+".alpha");
+         if(! datafile.exists()){
 
-         double[] alpha = null;
-         
-         if(! isGeneric) {
-            if(molecule == null){
-               String minfoName = gfilename.getRunNameEQ()+".minfo";
-               MInfoIO minfo = new MInfoIO();
-               try {
-                  molecule = minfo.loadMOL(minfoName);
-               } catch (FileNotFoundException e){
-                  System.out.println("Warning: "+minfoName+" is not found.");
-                  System.out.println("Continues by suppling the energy by inter/extrapolation.");
-                  molecule = null;
-                  
-               } catch (IOException e) {
-                  System.out.println("Error while reading "+minfoName+".");
-                  System.out.println(e.getMessage());
-                  Utilities.terminate();
-               }
-               if(molecule == null){
-                  System.out.println("Fatal error while reading "+minfoName);
-                  System.out.println("Terminated with error");
-                  Utilities.terminate();
-               }
-               
-            }
-            alpha = molecule.getElectronicData().getPolarizability();
-         }else{
-            String runName = gfilename.getEQFileName();
-            double[][] dd = alphaData.get(runName);
-            alpha = new double[6];
-            for(int i=0; i<6; i++){
-               alpha[i] = dd[i][0];
-            }
-
-         }
-         
-         try{
-            PrintStream ps = new PrintStream(datafile);
-            ps.println("# Number of data");
-            ps.printf("%6d \n", alpha.length);
-            ps.println("# Data at the reference geometry");
-            for(int i=0; i < alpha.length; i++){
-               ps.printf("%20.10e", alpha[i]);
-            }
-            ps.println();
-            ps.close();
+            double[] alpha = null;
             
-         }catch(IOException e){
-            e.printStackTrace();
+            if(! isGeneric) {
+               if(molecule == null){
+                  String minfoName = gfilename.getRunNameEQ()+".minfo";
+                  MInfoIO minfo = new MInfoIO();
+                  try {
+                     molecule = minfo.loadMOL(minfoName);
+                  } catch (FileNotFoundException e){
+                     System.out.println("Warning: "+minfoName+" is not found.");
+                     System.out.println("Continues by suppling the energy by inter/extrapolation.");
+                     molecule = null;
+                     
+                  } catch (IOException e) {
+                     System.out.println("Error while reading "+minfoName+".");
+                     System.out.println(e.getMessage());
+                     Utilities.terminate();
+                  }
+                  if(molecule == null){
+                     System.out.println("Fatal error while reading "+minfoName);
+                     System.out.println("Terminated with error");
+                     Utilities.terminate();
+                  }
+                  
+               }
+               alpha = molecule.getElectronicData().getPolarizability();
+            }else{
+               String runName = gfilename.getEQFileName();
+               double[][] dd = alphaData.get(runName);
+               alpha = new double[6];
+               for(int i=0; i<6; i++){
+                  alpha[i] = dd[i][0];
+               }
+
+            }
+            
+            try{
+               PrintStream ps = new PrintStream(datafile);
+               ps.println("# Number of data");
+               ps.printf("%6d \n", alpha.length);
+               ps.println("# Data at the reference geometry");
+               for(int i=0; i < alpha.length; i++){
+                  ps.printf("%20.10e", alpha[i]);
+               }
+               ps.println();
+               ps.close();
+               
+            }catch(IOException e){
+               e.printStackTrace();
+            }
+            
          }
-         
-      }
       }
       
    }
