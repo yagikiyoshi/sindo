@@ -441,9 +441,10 @@ End module
 
    Implicit None
 
-   Integer :: ifl,jfl
+   Integer :: ifl,jfl,kfl
    Character(16) :: IRdataFile
    Character(20) :: IRspectrumFile
+   Character(18) :: IRmatrixFile
 
    Integer, allocatable :: mij(:),vij(:)
    Character(120) :: line
@@ -477,7 +478,14 @@ End module
       Call file_indicator(30,ifl)
       IRdataFile = 'vqdpt-raman.data'
       Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
-      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (a0+6)    Config.'')')
+      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (A+6)     Config.'')')
+
+      Call file_indicator(30,kfl)
+      IRmatrixFile = 'vqdpt-raman.matrix'
+      Open(kfl,file=IRmatrixFile,status='unknown',form='FORMATTED')
+      write(kfl,'(5x,''Omega (cm-1)'',5x,''a2 (A+6)'',12x,''g2 (A+6)'',12x,&
+                ''XX (A+6)'',12x,''YX (A+6)'',12x,''YY (A+6)'',12x,''ZX (A+6)'',12x,''ZY (A+6)'',12x,''ZZ (A+6)'')')
+
 
       iCnf=0
 
@@ -513,10 +521,14 @@ End module
             a2(2)=a2(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
             a2(2)=a2(2)/2
 
+            a2=a2*B2A*B2A*B2A*B2A*B2A*B2A
+
             mufi=45*a2(1)+7*a2(2)
 
             write(ifl,'(f15.4,e20.6,5x,10(i3,''_'',i1,2x))') &
                     dE,mufi,(mm(m,nst),vv(m,nst),m=1,cup(nst))
+
+            write(kfl,'(f15.4,8(e20.6))') dE,a2,mat
 
             Do i=1,cup(nst)
                iCnf(mm(i,nst))=0
@@ -574,6 +586,8 @@ End module
                a2(2)=a2(2)+6*(aa(i,2)*aa(i,2)+aa(i,4)*aa(i,4)+aa(i,5)*aa(i,5))
                a2(2)=a2(2)/2
 
+               a2=a2*B2A*B2A*B2A*B2A*B2A*B2A
+
                mufi=45*a2(1)+7*a2(2)
 
                Allocate(Wi(nn),lbl(nn))
@@ -584,6 +598,8 @@ End module
 
                write(ifl,'(f15.4,e20.6,5x,10(i3,''_'',i1,2x))') &
                        dE,mufi,(mm(m,nst+lbl(1)),vv(m,nst+lbl(1)),m=1,cup(nst+lbl(1)))
+
+               write(kfl,'(f15.4,8(e20.6))') dE,a2,mat
 
                Deallocate(Wi,lbl)
 
@@ -599,6 +615,7 @@ End module
 
       Close(ifl)
       Close(jfl)
+      Close(kfl)
 
       IRspectrumFile = 'vqdpt-raman.spectrum'
       Call IR_genSpectrum(IRdataFile,IRspectrumFile)
@@ -606,7 +623,7 @@ End module
       Call finalz()
 
       write(iout,100) 
-  100 Format(6x,'-> DONE FOR VQDPT SPECTRUM : [ vqdpt-raman.data / vqdpt-raman.spectrum ]',/)
+  100 Format(6x,'-> DONE FOR VQDPT SPECTRUM : [ vqdpt-raman.data / vqdpt-raman.matrix / vqdpt-raman.spectrum ]',/)
 
    End subroutine
 

@@ -118,9 +118,10 @@
 
    Implicit None
 
-   Integer :: ifl
+   Integer :: ifl,jfl
    Character(14) :: IRdataFile
    Character(18) :: IRspectrumFile
+   Character(16) :: IRmatrixFile
    Character(30) :: vmpWfn,matrixDataFile
 
    Integer :: Nstate,Target_getNstate
@@ -168,7 +169,13 @@
       Call file_indicator(30,ifl)
       IRdataFile = 'vmp-raman.data'
       Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
-      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (a0+6)    Config.'')')
+      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (A+6)     Config.'')')
+
+      Call file_indicator(30,jfl)
+      IRmatrixFile = 'vmp-raman.matrix'
+      Open(jfl,file=IRmatrixFile,status='unknown',form='FORMATTED')
+      write(jfl,'(5x,''Omega (cm-1)'',5x,''a2 (A+6)'',12x,''g2 (A+6)'',12x,&
+                ''XX (A+6)'',12x,''YX (A+6)'',12x,''YY (A+6)'',12x,''ZX (A+6)'',12x,''ZY (A+6)'',12x,''ZZ (A+6)'')')
 
       iCnf=0
       Do i=1,Nstate
@@ -196,10 +203,14 @@
          a2(2)=a2(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
          a2(2)=a2(2)/2
 
+         a2=a2*B2A*B2A*B2A*B2A*B2A*B2A
+
          mufi=45*a2(1)+7*a2(2)
 
          write(ifl,'(f15.4,e20.6,5x,10(i3,''_'',i1,2x))') &
                  dE,mufi,(mi(m),vi(m),m=1,ci)
+
+         write(jfl,'(f15.4,8(e20.6))') dE,a2,mat
 
          Do m=1,ci
             iCnf(mi(m))=0
@@ -208,6 +219,7 @@
       End do
 
       Close(ifl)
+      Close(jfl)
 
       IRspectrumFile = 'vmp-raman.spectrum'
       Call IR_genSpectrum(IRdataFile,IRspectrumFile)
@@ -217,7 +229,7 @@
       Deallocate(Evmp,mi,vi)
 
       write(iout,100) 
-  100 Format(6x,'-> DONE FOR VMP SPECTRUM : [ vmp-raman.data / vmp-raman.spectrum ]',/)
+  100 Format(6x,'-> DONE FOR VMP SPECTRUM : [ vmp-raman.data / vmp-raman.matrix / vmp-raman.spectrum ]',/)
 
    End subroutine
 

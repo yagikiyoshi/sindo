@@ -328,9 +328,10 @@ End module
 
    Implicit None
 
-   Integer :: ifl
+   Integer :: ifl,jfl
    Character(14) :: IRdataFile
    Character(18) :: IRspectrumFile
+   Character(16) :: IRmatrixFile
 
    Integer :: ii,ss,cp
    Real(8) :: mat(nData),ddot
@@ -352,9 +353,14 @@ End module
       Call file_indicator(30,ifl)
       IRdataFile = 'vci-raman.data'
       Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
+      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (A+6)  Coeff.  Weight      Config.'')')
 
-!      write(ifl,'(''     Omega (cm-1)     IR (km mol-1)   Coeff.  Weight      Config.'')')
-      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (a0+6) Coeff.  Weight      Config.'')')
+      Call file_indicator(30,jfl)
+      IRmatrixFile = 'vci-raman.matrix'
+      Open(jfl,file=IRmatrixFile,status='unknown',form='FORMATTED')
+      write(jfl,'(5x,''Omega (cm-1)'',5x,''a2 (A+6)'',12x,''g2 (A+6)'',12x,&
+                ''XX (A+6)'',12x,''YX (A+6)'',12x,''YY (A+6)'',12x,''ZX (A+6)'',12x,''ZY (A+6)'',12x,''ZZ (A+6)'')')
+
       Do i=2,Nst
          dE = (CIene(i)-CIene(1))*H2wvn
          if(dE < minOmega) cycle
@@ -381,6 +387,8 @@ End module
          a2(2)=a2(2)+6*(mat(2)*mat(2)+mat(4)*mat(4)+mat(5)*mat(5))
          a2(2)=a2(2)/2
 
+         a2=a2*B2A*B2A*B2A*B2A*B2A*B2A
+
          mufi=45*a2(1)+7*a2(2)
 
          Do j=1,nCI
@@ -392,9 +400,12 @@ End module
                  dE,mufi,CIwfn(ii+Lbl(1)),Wi(1), &
                  (mm(cp,Lbl(1)),vv(cp,Lbl(1)),cp=1,lcup(Lbl(1)))
 
+         write(jfl,'(f15.4,8(e20.6))') dE,a2,mat
+
       End do
 
       Close(ifl)
+      Close(jfl)
 
       Deallocate(Lbl,Wi)
       Deallocate(pcVec)
@@ -405,7 +416,7 @@ End module
       Call Vciprpt_finalize()
 
       write(iout,100) 
-  100 Format(6x,'-> DONE FOR VCI SPECTRUM : [ vci-raman.data / vci-raman.spectrum ]',/)
+  100 Format(6x,'-> DONE FOR VCI SPECTRUM : [ vci-raman.data / vci-raman.matrix / vci-raman.spectrum ]',/)
 
    End subroutine
 
