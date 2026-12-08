@@ -954,7 +954,7 @@ public class MakeGrid {
             if(inputData.isAlpha()){
                double[][] alpha = alphaData.get(mc);
                for(int i=0; i<6; i++){
-                  alpha[i][index] = Double.parseDouble(data[6+i]);                  
+                  alpha[i][index] = Double.parseDouble(data[5+i]);                  
                }
             }
             
