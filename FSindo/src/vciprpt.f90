@@ -353,13 +353,14 @@ End module
       Call file_indicator(30,ifl)
       IRdataFile = 'vci-raman.data'
       Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
-      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (A+6)  Coeff.  Weight      Config.'')')
+      write(ifl,'(''     Omega (cm-1)  45a2+7g2 (Angs**6) Coeff.  Weight      Config.'')')
 
       Call file_indicator(30,jfl)
       IRmatrixFile = 'vci-raman.matrix'
       Open(jfl,file=IRmatrixFile,status='unknown',form='FORMATTED')
-      write(jfl,'(5x,''Omega (cm-1)'',5x,''a2 (A+6)'',12x,''g2 (A+6)'',12x,&
-                ''XX (A+6)'',12x,''YX (A+6)'',12x,''YY (A+6)'',12x,''ZX (A+6)'',12x,''ZY (A+6)'',12x,''ZZ (A+6)'')')
+      write(jfl,'(5x,''Omega (cm-1)'',5x,''a2 (Angs**6)'',8x,''g2 (Angs**6)'',8x,&
+                ''XX (Angs**6)'',8x,''YX (Angs**6)'',8x,''YY (Angs**6)'',8x,&
+                ''ZX (Angs**6)'',8x,''ZY (Angs**6)'',8x,''ZZ (Angs**6)'')')
 
       Do i=2,Nst
          dE = (CIene(i)-CIene(1))*H2wvn
@@ -374,9 +375,7 @@ End module
                mat(ss)=ddot(nCI,CIwfn(1:nCI),1,pcVec,1)
          End do
 
-         mufi=0.D+00
-
-         a2=0d0
+         a2=0.D+00
 
          a2(1)=(mat(1)+mat(3)+mat(6))/3
          a2(1)=a2(1)*a2(1)

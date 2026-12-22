@@ -478,13 +478,14 @@ End module
       Call file_indicator(30,ifl)
       IRdataFile = 'vqdpt-raman.data'
       Open(ifl,file=IRdataFile,status='unknown',form='FORMATTED')
-      write(ifl,'(''     Omega (cm-1)     45a2+7g2 (A+6)     Config.'')')
+      write(ifl,'(''     Omega (cm-1)   45a2+7g2 (Angs**6)   Config.'')')
 
       Call file_indicator(30,kfl)
       IRmatrixFile = 'vqdpt-raman.matrix'
       Open(kfl,file=IRmatrixFile,status='unknown',form='FORMATTED')
-      write(kfl,'(5x,''Omega (cm-1)'',5x,''a2 (A+6)'',12x,''g2 (A+6)'',12x,&
-                ''XX (A+6)'',12x,''YX (A+6)'',12x,''YY (A+6)'',12x,''ZX (A+6)'',12x,''ZY (A+6)'',12x,''ZZ (A+6)'')')
+      write(kfl,'(5x,''Omega (cm-1)'',5x,''a2 (Angs**6)'',8x,''g2 (Angs**6)'',8x,&
+                ''XX (Angs**6)'',8x,''YX (Angs**6)'',8x,''YY (Angs**6)'',8x,&
+                ''ZX (Angs**6)'',8x,''ZY (Angs**6)'',8x,''ZZ (Angs**6)'')')
 
 
       iCnf=0
@@ -508,9 +509,8 @@ End module
             End do
 
             Call Pmat_getMatrix(cup(nst),mm(:,nst),iCnf,zCnf,mat)
-            mufi=0.D+00
 
-            a2=0d0
+            a2=0.D+00
 
             a2(1)=(mat(1)+mat(3)+mat(6))/3
             a2(1)=a2(1)*a2(1)
@@ -573,9 +573,8 @@ End module
 
             Do i=1,nn
                dE=Evqdpt(i)-E0
-               mufi=0.D+00
 
-               a2=0d0
+               a2=0.D+00
 
                a2(1)=(aa(i,1)+aa(i,3)+aa(i,6))/3
                a2(1)=a2(1)*a2(1)
